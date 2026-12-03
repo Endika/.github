@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.3](https://github.com/Endika/.github/compare/v1.2.2...v1.2.3) (2026-12-03)
+
+
+### Workflows
+
+* run knip in every web repository ([cc2705c](https://github.com/Endika/.github/commit/cc2705c68d710893ad19979f554c4b653fec125d))
+
 ## [1.2.2](https://github.com/Endika/.github/compare/v1.2.1...v1.2.2) (2026-12-03)
 
 
