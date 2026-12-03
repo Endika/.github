@@ -1,0 +1,134 @@
+name: Web CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: "22"
+      test-script:
+        type: string
+        default: test:run
+      mutation:
+        description: Mutation test the logic files the pull request changes (needs scripts/mutation-targets.sh)
+        type: boolean
+        default: true
+      mutation-timeout:
+        type: number
+        default: 90
+      e2e:
+        type: boolean
+        default: false
+      e2e-script:
+        type: string
+        default: e2e
+
+permissions:
+  contents: read
+
+env:
+  STRYKER_VERSION: 10.1.1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run type:check
+      - env:
+          SCRIPT: ${{ inputs.test-script }}
+        run: npm run "$SCRIPT"
+      - name: Mutation targets
+        if: inputs.mutation
+        id: targets
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: echo "files=$(scripts/mutation-targets.sh "$BASE")" >> "$GITHUB_OUTPUT"
+      - name: Mutation test the changed logic
+        if: inputs.mutation && steps.targets.outputs.files != ''
+        timeout-minutes: ${{ inputs.mutation-timeout }}
+        env:
+          FILES: ${{ steps.targets.outputs.files }}
+        run: |
+          npm i --no-save "@stryker-mutator/core@$STRYKER_VERSION" "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
+          npx stryker run --mutate "$FILES"
+      - run: npm run build
+
+  e2e:
+    if: inputs.e2e
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - env:
+          CI: "true"
+          SCRIPT: ${{ inputs.e2e-script }}
+        run: npm run "$SCRIPT"
+
+  commitlint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: config
+        run: |
+          if compgen -G "commitlint.config.*" >/dev/null || compgen -G ".commitlintrc*" >/dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.found
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - if: steps.config.outputs.found
+        run: npm ci
+      - if: steps.config.outputs.found
+        env:
+          FROM: ${{ github.event.pull_request.base.sha }}
+          TO: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$FROM" --to "$TO" --verbose
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  all-green:
+    if: always()
+    needs: [verify, e2e, commitlint, dependency-review]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: every required job must have succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
