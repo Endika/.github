@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/Endika/.github/compare/v1.2.1...v1.2.2) (2026-12-03)
+
+
+### Workflows
+
+* make secret-scan and commitlint explicit inputs ([4c630b4](https://github.com/Endika/.github/commit/4c630b407fc780d1b57fd7bcd62607274af2eacc))
+
 ## [1.2.1](https://github.com/Endika/.github/compare/v1.2.0...v1.2.1) (2026-12-03)
 
 
