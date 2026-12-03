@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/Endika/.github/compare/v1.2.0...v1.2.1) (2026-12-03)
+
+
+### Workflows
+
+* run test:coverage in web CI without checking that the script exists ([51e9d3c](https://github.com/Endika/.github/commit/51e9d3cd09094cd25927da5f0475fa5bda136414))
+
 ## [1.2.0](https://github.com/Endika/.github/compare/v1.1.0...v1.2.0) (2026-12-03)
 
 
