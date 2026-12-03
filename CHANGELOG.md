@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4](https://github.com/Endika/.github/compare/v1.2.3...v1.2.4) (2026-12-03)
+
+
+### Workflows
+
+* run commitlint and a gitleaks scan in every web repository ([a9a68d1](https://github.com/Endika/.github/commit/a9a68d1d96fcc7b38573d7ab886f04fdc314f8bd))
+
 ## [1.2.3](https://github.com/Endika/.github/compare/v1.2.2...v1.2.3) (2026-12-03)
 
 
