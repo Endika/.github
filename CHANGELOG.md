@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Endika/.github/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+
+### Features
+
+* run the repository's secret scan in web CI when it has one ([730059b](https://github.com/Endika/.github/commit/730059b9bd283a76869974209275092bd49df596))
+
 ## 1.0.0 (2026-12-03)
 
 
