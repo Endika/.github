@@ -54,11 +54,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run type:check
-      - name: Knip, when the repository has it
-        run: |
-          if node -e "process.exit(require('./package.json').scripts?.knip ? 0 : 1)"; then
-            npm run knip
-          fi
+      - run: npm run knip
       - name: Test
         env:
           SCRIPT: ${{ inputs.test-script }}

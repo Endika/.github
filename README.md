@@ -20,7 +20,7 @@ jobs:
 
 | Workflow | What it does |
 | --- | --- |
-| `web-ci.yml` | `npm run` format:check, lint, type:check, test:coverage (so the repository's thresholds apply) and build, all required in every repository; knip when the repository has it; mutation tests the logic a pull request changes; optional e2e, secret-scan and commitlint (inputs `e2e`, `secret-scan`, `commitlint`); dependency review; one `all-green` job to require |
+| `web-ci.yml` | `npm run` format:check, lint, type:check, knip, test:coverage (so the repository's thresholds apply) and build, all required in every repository; mutation tests the logic a pull request changes; optional e2e, secret-scan and commitlint (inputs `e2e`, `secret-scan`, `commitlint`); dependency review; one `all-green` job to require |
 | `web-deploy.yml` | Builds with the repository's `VITE_*` secrets (`secrets: inherit`) and deploys to GitHub Pages |
 | `release-please.yml` | Opens the release pull request with the `RELEASE_PLEASE_TOKEN` PAT and sets it to auto-merge |
 | `codeql.yml` | CodeQL with the security-and-quality queries |
