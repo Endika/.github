@@ -7,8 +7,9 @@ on:
         type: string
         default: "22"
       test-script:
+        description: Defaults to test:coverage when the repository has it (its thresholds then apply), else test:run
         type: string
-        default: test:run
+        default: ""
       mutation:
         description: Mutation test the logic files the pull request changes (needs scripts/mutation-targets.sh)
         type: boolean
@@ -46,9 +47,22 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run type:check
-      - env:
+      - name: Knip, when the repository has it
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.knip ? 0 : 1)"; then
+            npm run knip
+          fi
+      - name: Test
+        env:
           SCRIPT: ${{ inputs.test-script }}
-        run: npm run "$SCRIPT"
+        run: |
+          if [ -z "$SCRIPT" ]; then
+            SCRIPT=test:run
+            if node -e "process.exit(require('./package.json').scripts?.['test:coverage'] ? 0 : 1)"; then
+              SCRIPT=test:coverage
+            fi
+          fi
+          npm run "$SCRIPT"
       - name: Mutation targets
         if: inputs.mutation
         id: targets
