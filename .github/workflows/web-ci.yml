@@ -22,14 +22,6 @@ on:
       e2e-script:
         type: string
         default: e2e
-      secret-scan:
-        description: Run the repository's secret-scan script over the whole history
-        type: boolean
-        default: false
-      commitlint:
-        description: Lint the pull request's commit messages with the repository's commitlint config
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -73,8 +65,6 @@ jobs:
         run: |
           npm i --no-save "@stryker-mutator/core@$STRYKER_VERSION" "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
           npx stryker run --mutate "$FILES"
-      - if: inputs.secret-scan
-        run: npm run secret-scan -- --all
       - run: npm run build
 
   e2e:
@@ -96,7 +86,6 @@ jobs:
         run: npm run "$SCRIPT"
 
   commitlint:
-    if: inputs.commitlint
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,6 +103,24 @@ jobs:
           TO: ${{ github.event.pull_request.head.sha }}
         run: npx commitlint --from "$FROM" --to "$TO" --verbose
 
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks over the pull request's commits
+        uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: "*"
+        with:
+          args: git --redact --no-banner --log-opts=${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+
   dependency-review:
     name: Dependency review
     runs-on: ubuntu-latest
@@ -130,7 +137,7 @@ jobs:
 
   all-green:
     if: always()
-    needs: [verify, e2e, commitlint, dependency-review]
+    needs: [verify, e2e, commitlint, secret-scan, dependency-review]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
