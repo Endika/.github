@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Endika/.github/compare/v1.1.0...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* run test:coverage and knip in web CI when the repository has them ([7b82a9e](https://github.com/Endika/.github/commit/7b82a9e6eb874b289f121ae3be36ad376c935345))
+
 ## [1.1.0](https://github.com/Endika/.github/compare/v1.0.0...v1.1.0) (2026-12-03)
 
 
