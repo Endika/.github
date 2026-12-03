@@ -4,7 +4,29 @@
     ".": {
       "release-type": "simple",
       "include-component-in-tag": false,
-      "release-as": "1.0.0"
+      "release-as": "1.0.0",
+      "changelog-sections": [
+        {
+          "type": "feat",
+          "section": "Features"
+        },
+        {
+          "type": "fix",
+          "section": "Bug Fixes"
+        },
+        {
+          "type": "ci",
+          "section": "Workflows"
+        },
+        {
+          "type": "perf",
+          "section": "Performance Improvements"
+        },
+        {
+          "type": "revert",
+          "section": "Reverts"
+        }
+      ]
     }
   }
 }
