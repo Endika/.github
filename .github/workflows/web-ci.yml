@@ -63,6 +63,11 @@ jobs:
         run: |
           npm i --no-save "@stryker-mutator/core@$STRYKER_VERSION" "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
           npx stryker run --mutate "$FILES"
+      - name: Secret scan, when the repository has one
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.['secret-scan'] ? 0 : 1)"; then
+            npm run secret-scan -- --all
+          fi
       - run: npm run build
 
   e2e:
