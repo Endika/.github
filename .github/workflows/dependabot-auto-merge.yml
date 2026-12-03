@@ -1,0 +1,33 @@
+name: Dependabot auto-merge
+
+# Call from `on: pull_request_target`, so the run is handed the Actions secrets.
+# Nothing here checks out the pull request's code.
+on:
+  workflow_call:
+    secrets:
+      RELEASE_PLEASE_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    # This job holds the PAT: only same-repo pull requests opened by Dependabot itself.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      # The PAT, not GITHUB_TOKEN: a merge authored by GITHUB_TOKEN triggers no
+      # workflow, so neither release-please nor the deploy would run for the bump.
+      - if: steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --rebase --auto "$PR_URL"
