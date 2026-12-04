@@ -1,0 +1,110 @@
+name: Python CI
+
+# Every Python repository shares the Makefile interface: install, lint, format-check,
+# types, test-cov and mutation. Checks and mutation run on one Python; the tests run on
+# every version the package supports.
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: JSON list of the Python versions the tests run on
+        type: string
+        default: '["3.12"]'
+      apt-packages:
+        description: Space-separated system packages the dependencies build against
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          sudo apt-get update && sudo apt-get install -y "${packages[@]}"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: make install
+      - run: make lint
+      - run: make format-check
+      - run: make types
+
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(inputs.python-versions) }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          sudo apt-get update && sudo apt-get install -y "${packages[@]}"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - run: make install
+      - run: make test-cov
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          sudo apt-get update && sudo apt-get install -y "${packages[@]}"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: make install
+      - run: make mutation
+      - name: List surviving mutants
+        if: failure()
+        run: uv run --locked mutmut results
+
+  dependency-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  all-green:
+    if: always()
+    needs: [check, test, mutation, dependency-review]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: every required job must have succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
