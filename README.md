@@ -23,7 +23,9 @@ jobs:
 | `web-ci.yml` | `npm run` format:check, lint, type:check, knip, test:coverage (so the repository's thresholds apply) and build, all required in every repository; mutation tests the logic a pull request changes; commitlint with the repository's own config; gitleaks over the pull request's commits; optional e2e (input `e2e`); dependency review; one `all-green` job to require |
 | `web-deploy.yml` | Builds with the repository's `VITE_*` secrets (`secrets: inherit`) and deploys to GitHub Pages |
 | `release-please.yml` | Opens the release pull request with the `RELEASE_PLEASE_TOKEN` PAT and sets it to auto-merge |
-| `codeql.yml` | CodeQL with the security-and-quality queries |
+| `flipper-ci.yml` | For the Flipper apps: `make linter` and `make format-check`, the `.fap` built against the stable firmware API (logged in the run summary), and the host tests run once under Mull, failing on any surviving mutant; one `all-green` job to require |
+| `flipper-fap-release.yml` | Builds the `.fap` a release ships and attaches it to the release (input `tag_name`) |
+| `codeql.yml` | CodeQL with the security-and-quality queries, without building (input `language`) |
 | `dependabot-auto-merge.yml` | Auto-merges Dependabot's minor and patch updates (call it from `pull_request_target`) |
 | `delete-closed-pr-branch.yml` | Deletes a pull request's branch once it is closed |
 

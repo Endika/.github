@@ -1,0 +1,39 @@
+name: Flipper app release
+
+# Builds the .fap a release ships, against the stable firmware API at release time,
+# and attaches it to the release release-please just cut.
+on:
+  workflow_call:
+    inputs:
+      tag_name:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  fap:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: ufbt
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          sdk-channel: release
+      - name: Upload the .fap to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag_name }}
+          API: ${{ steps.ufbt.outputs.api-version }}
+        run: |
+          shopt -s nullglob
+          faps=(dist/*.fap)
+          if [ ${#faps[@]} -eq 0 ]; then
+            echo "::error::ufbt left no .fap in dist/"
+            exit 1
+          fi
+          gh release upload "$TAG" "${faps[@]}"
+          echo "Released ${faps[*]} for firmware API $API" >> "$GITHUB_STEP_SUMMARY"

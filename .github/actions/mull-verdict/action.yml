@@ -1,0 +1,15 @@
+name: Mull verdict
+description: Fails when any mutant in the Mull Elements reports survives
+
+inputs:
+  report-dir:
+    description: Directory holding one Elements JSON report per test binary
+    default: mull-out
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        REPORT_DIR: ${{ inputs.report-dir }}
+      run: shopt -s nullglob && python3 "$GITHUB_ACTION_PATH/verdict.py" "$REPORT_DIR"/*.json

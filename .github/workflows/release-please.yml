@@ -12,6 +12,8 @@ on:
         value: ${{ jobs.release-please.outputs.major }}
       sha:
         value: ${{ jobs.release-please.outputs.sha }}
+      tag_name:
+        value: ${{ jobs.release-please.outputs.tag_name }}
 
 permissions:
   contents: read
@@ -26,6 +28,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       major: ${{ steps.release.outputs.major }}
       sha: ${{ steps.release.outputs.sha }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       # The PAT, never GITHUB_TOKEN: a release pull request or merge authored by
       # GITHUB_TOKEN triggers no workflow, so its CI would never run and nothing
