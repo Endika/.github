@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.6](https://github.com/Endika/.github/compare/v1.2.5...v1.2.6) (2026-12-04)
+
+
+### Workflows
+
+* fail the Flipper build when no .fap comes out and log its firmware API ([f7f889c](https://github.com/Endika/.github/commit/f7f889cc680b22caa3da59c35c8cba9bf99d62d8))
+
 ## [1.2.5](https://github.com/Endika/.github/compare/v1.2.4...v1.2.5) (2026-12-04)
 
 
