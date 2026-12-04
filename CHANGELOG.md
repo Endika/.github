@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.7](https://github.com/Endika/.github/compare/v1.2.6...v1.2.7) (2026-12-04)
+
+
+### Workflows
+
+* add the shared Python CI workflow and expose the released version ([83bd4ba](https://github.com/Endika/.github/commit/83bd4bac46a7c2f386b3318e6c3d5af9c2c43191))
+* let each Python repository pick the version its checks run on ([2c4381d](https://github.com/Endika/.github/commit/2c4381d2ea37548afd0733cdc6c6d4d69752479a))
+
 ## [1.2.6](https://github.com/Endika/.github/compare/v1.2.5...v1.2.6) (2026-12-04)
 
 
