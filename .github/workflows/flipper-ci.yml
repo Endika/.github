@@ -23,14 +23,21 @@ jobs:
       - run: make format-check
       # The .fap is the only gate that compiles the furi-facing sources, which host
       # builds never see. Built against the stable firmware API the device runs.
-      - id: ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
         with:
           sdk-channel: release
-      - env:
-          API: ${{ steps.ufbt.outputs.api-version }}
-          SUFFIX: ${{ steps.ufbt.outputs.suffix }}
-        run: echo "Built against firmware API $API ($SUFFIX)" >> "$GITHUB_STEP_SUMMARY"
+      - name: The .fap exists and names its firmware API
+        run: |
+          shopt -s nullglob
+          faps=(dist/*.fap)
+          [ ${#faps[@]} -gt 0 ] || { echo "::error::ufbt left no .fap in dist/"; exit 1; }
+          {
+            echo '```'
+            ls -l "${faps[@]}"
+            ufbt status
+            echo "API $(ufbt get_apiversion)"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Mull runs each test binary unmutated before mutating it and aborts if it fails,
   # so this job is also the only place the host tests run.

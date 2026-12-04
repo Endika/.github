@@ -19,15 +19,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - id: ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
         with:
           sdk-channel: release
       - name: Upload the .fap to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag_name }}
-          API: ${{ steps.ufbt.outputs.api-version }}
         run: |
           shopt -s nullglob
           faps=(dist/*.fap)
@@ -36,4 +34,4 @@ jobs:
             exit 1
           fi
           gh release upload "$TAG" "${faps[@]}"
-          echo "Released ${faps[*]} for firmware API $API" >> "$GITHUB_STEP_SUMMARY"
+          echo "Released ${faps[*]} for firmware API $(ufbt get_apiversion)" >> "$GITHUB_STEP_SUMMARY"
