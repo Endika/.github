@@ -6,6 +6,10 @@ name: Python CI
 on:
   workflow_call:
     inputs:
+      python-version:
+        description: The Python the checks and the mutation run on
+        type: string
+        default: "3.12"
       python-versions:
         description: JSON list of the Python versions the tests run on
         type: string
@@ -19,7 +23,8 @@ permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: "3.12"
+  # uv's own builds ship tkinter and the full standard library, which distro Pythons may not.
+  UV_PYTHON_PREFERENCE: only-managed
 
 jobs:
   check:
@@ -37,7 +42,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ inputs.python-version }}
       - run: make install
       - run: make lint
       - run: make format-check
@@ -82,7 +87,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ inputs.python-version }}
       - run: make install
       - run: make mutation
       - name: List surviving mutants
