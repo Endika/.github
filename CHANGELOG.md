@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.5](https://github.com/Endika/.github/compare/v1.2.4...v1.2.5) (2026-12-04)
+
+
+### Workflows
+
+* add the shared Flipper CI and app release workflows ([e72a587](https://github.com/Endika/.github/commit/e72a58726d52316987b3b43e2dfb4ee49e1032eb))
+
 ## [1.2.4](https://github.com/Endika/.github/compare/v1.2.3...v1.2.4) (2026-12-03)
 
 
