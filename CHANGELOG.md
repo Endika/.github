@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Endika/.github/compare/v1.2.7...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* mutate only what a Python pull request touches, across shards ([0d8164a](https://github.com/Endika/.github/commit/0d8164aa38376346cb95ead8b84094dfec89e2b4))
+
 ## [1.2.7](https://github.com/Endika/.github/compare/v1.2.6...v1.2.7) (2026-12-04)
 
 
