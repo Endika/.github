@@ -16,6 +16,10 @@ on:
       mutation-timeout:
         type: number
         default: 90
+      build:
+        description: false for a repository with nothing to build, such as a command-line tool in plain JavaScript
+        type: boolean
+        default: true
       e2e:
         type: boolean
         default: false
@@ -65,7 +69,8 @@ jobs:
         run: |
           npm i --no-save "@stryker-mutator/core@$STRYKER_VERSION" "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
           npx stryker run --mutate "$FILES"
-      - run: npm run build
+      - if: inputs.build
+        run: npm run build
 
   e2e:
     if: inputs.e2e
