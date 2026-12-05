@@ -2,7 +2,8 @@ name: Python CI
 
 # Every Python repository shares the Makefile interface: install, lint, format-check,
 # types, test-cov and mutation. Checks and mutation run on one Python; the tests run on
-# every version the package supports.
+# every version the package supports. Mutation covers what the pull request touches, as on
+# the web: the modules it changes and the modules its changed tests import.
 on:
   workflow_call:
     inputs:
@@ -18,6 +19,14 @@ on:
         description: Space-separated system packages the dependencies build against
         type: string
         default: ""
+      mutation-shards:
+        description: How many runners share the mutation run
+        type: number
+        default: 1
+      mutation-timeout:
+        description: Minutes each mutation runner may take
+        type: number
+        default: 60
 
 permissions:
   contents: read
@@ -71,13 +80,43 @@ jobs:
       - run: make install
       - run: make test-cov
 
-  mutation:
+  mutation-plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     permissions:
       contents: read
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: targets
+        uses: Endika/.github/.github/actions/python-mutation-targets@v1
+        with:
+          base: origin/${{ github.base_ref }}
+          shards: ${{ inputs.mutation-shards }}
+
+  mutation:
+    needs: mutation-plan
+    if: needs.mutation-plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.mutation-timeout }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.mutation-plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: targets
+        uses: Endika/.github/.github/actions/python-mutation-targets@v1
+        with:
+          base: origin/${{ github.base_ref }}
+          shards: ${{ inputs.mutation-shards }}
+          shard: ${{ matrix.shard }}
       - if: inputs.apt-packages != ''
         env:
           PACKAGES: ${{ inputs.apt-packages }}
@@ -89,7 +128,9 @@ jobs:
           enable-cache: true
           python-version: ${{ inputs.python-version }}
       - run: make install
-      - run: make mutation
+      - env:
+          MUTANTS: ${{ steps.targets.outputs.names }}
+        run: make mutation MUTANTS="$MUTANTS"
       - name: List surviving mutants
         if: failure()
         run: uv run --locked mutmut results
@@ -106,10 +147,17 @@ jobs:
 
   all-green:
     if: always()
-    needs: [check, test, mutation, dependency-review]
+    needs: [check, test, mutation-plan, mutation, dependency-review]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: every required job must have succeeded
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      # Mutation alone may be skipped, and only when the pull request touches no source.
+      - name: nothing else may have been skipped
+        if: >-
+          needs.check.result == 'skipped' || needs.test.result == 'skipped' ||
+          needs.mutation-plan.result == 'skipped' || needs.dependency-review.result == 'skipped' ||
+          (needs.mutation.result == 'skipped' && needs.mutation-plan.outputs.matrix != '[]')
         run: exit 1

@@ -1,0 +1,32 @@
+name: Python mutation targets
+description: The mutmut names a pull request must leave without surviving mutants, split into shards
+
+inputs:
+  base:
+    description: The ref the pull request is compared against
+    required: true
+  shards:
+    description: How many shards share the work
+    default: "1"
+  shard:
+    description: The shard whose names to output; empty outputs the matrix of shards with work
+    default: ""
+
+outputs:
+  matrix:
+    description: JSON list of the shards that got work (when no shard is given)
+    value: ${{ steps.targets.outputs.matrix }}
+  names:
+    description: Space-separated mutmut name globs for the given shard
+    value: ${{ steps.targets.outputs.names }}
+
+runs:
+  using: composite
+  steps:
+    - id: targets
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        SHARDS: ${{ inputs.shards }}
+        SHARD: ${{ inputs.shard }}
+      run: python3 "$GITHUB_ACTION_PATH/targets.py" "$BASE" "$SHARDS" $SHARD
