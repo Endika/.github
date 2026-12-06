@@ -10,6 +10,14 @@ on:
         description: none analyses the sources without building them (JavaScript and C/C++ both support it)
         type: string
         default: none
+      ufbt:
+        description: build the Flipper app with ufbt, so the analysis sees the firmware SDK headers (needs build-mode manual)
+        type: boolean
+        default: false
+      build-command:
+        description: host build to trace under build-mode manual, e.g. make test-bins
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -30,6 +38,12 @@ jobs:
           languages: ${{ inputs.language }}
           build-mode: ${{ inputs.build-mode }}
           queries: security-and-quality
+      - if: inputs.ufbt
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        with:
+          sdk-channel: release
+      - if: inputs.build-command != ''
+        run: ${{ inputs.build-command }}
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ inputs.language }}
