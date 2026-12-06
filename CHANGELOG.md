@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/Endika/.github/compare/v1.4.0...v1.5.0) (2026-12-06)
+
+
+### Features
+
+* **codeql:** build Flipper apps with ufbt so the analysis sees the SDK ([41b181c](https://github.com/Endika/.github/commit/41b181c7761244a376f264fe97bfc847daf8862e))
+
 ## [1.4.0](https://github.com/Endika/.github/compare/v1.3.0...v1.4.0) (2026-12-05)
 
 
