@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/Endika/.github/compare/v1.5.0...v1.6.0) (2026-12-11)
+
+
+### Features
+
+* **web-ci:** reuse mutation results across runs of a pull request ([7e18213](https://github.com/Endika/.github/commit/7e18213455ef53284a2f74e6e65617cf649c42ec))
+
 ## [1.5.0](https://github.com/Endika/.github/compare/v1.4.0...v1.5.0) (2026-12-06)
 
 
