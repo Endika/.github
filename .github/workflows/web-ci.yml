@@ -61,14 +61,44 @@ jobs:
         env:
           BASE: origin/${{ github.base_ref }}
         run: echo "files=$(scripts/mutation-targets.sh "$BASE")" >> "$GITHUB_OUTPUT"
+      # Stryker's incremental report lets a re-run (a rebase onto main, a commit that fixes survivors)
+      # test only the mutants whose code or tests changed. It cannot see other changes, so the cache is
+      # per branch and starts over when the dependencies or the test and mutation config change; the
+      # lockfile is hashed without its own version, which every release bumps.
+      - name: Mutation cache key
+        if: inputs.mutation && steps.targets.outputs.files != ''
+        id: mutation-key
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          deps=$(jq -S 'del(.version, .packages[""].version)' package-lock.json | sha256sum | cut -c1-16)
+          config=$(find . -maxdepth 2 -path ./node_modules -prune -o -type f \
+            \( -name 'stryker.config.*' -o -name 'stryker.conf.*' -o -name 'vite.config.*' -o -name 'vitest.config.*' -o -path './stryker/*' \) \
+            -print | sort | xargs -r cat | sha256sum | cut -c1-16)
+          echo "prefix=stryker-incremental-$BRANCH-$STRYKER_VERSION-$deps-$config-" >> "$GITHUB_OUTPUT"
+      - name: Restore the mutation results of earlier runs
+        if: inputs.mutation && steps.targets.outputs.files != ''
+        uses: actions/cache/restore@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: ${{ steps.mutation-key.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.mutation-key.outputs.prefix }}
       - name: Mutation test the changed logic
         if: inputs.mutation && steps.targets.outputs.files != ''
+        id: mutation
         timeout-minutes: ${{ inputs.mutation-timeout }}
         env:
           FILES: ${{ steps.targets.outputs.files }}
         run: |
           npm i --no-save "@stryker-mutator/core@$STRYKER_VERSION" "@stryker-mutator/vitest-runner@$STRYKER_VERSION"
-          npx stryker run --mutate "$FILES"
+          npx stryker run --mutate "$FILES" --incremental
+      # Saved when mutants survive too: the next run then re-tests only what the fix touches.
+      - name: Save the mutation results
+        if: always() && steps.mutation.outcome != 'skipped' && hashFiles('reports/stryker-incremental.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: ${{ steps.mutation-key.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
       - if: inputs.build
         run: npm run build
 
