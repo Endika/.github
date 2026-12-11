@@ -20,7 +20,7 @@ jobs:
 
 | Workflow | What it does |
 | --- | --- |
-| `web-ci.yml` | `npm run` format:check, lint, type:check, knip, test:coverage (so the repository's thresholds apply) and build, all required in every repository (build can be turned off with input `build: false` where there is nothing to build); mutation tests the logic a pull request changes; commitlint with the repository's own config; gitleaks over the pull request's commits; optional e2e (input `e2e`); dependency review; one `all-green` job to require |
+| `web-ci.yml` | `npm run` format:check, lint, type:check, knip, test:coverage (so the repository's thresholds apply) and build, all required in every repository (build can be turned off with input `build: false` where there is nothing to build); mutation tests the logic a pull request changes, incrementally: a re-run on the same branch tests only the mutants whose code or tests changed, and starts over when the dependencies or the test config change; commitlint with the repository's own config; gitleaks over the pull request's commits; optional e2e (input `e2e`); dependency review; one `all-green` job to require |
 | `web-deploy.yml` | Builds with the repository's `VITE_*` secrets (`secrets: inherit`) and deploys to GitHub Pages |
 | `release-please.yml` | Opens the release pull request with the `RELEASE_PLEASE_TOKEN` PAT and sets it to auto-merge |
 | `flipper-ci.yml` | For the Flipper apps: `make linter` and `make format-check`, the `.fap` built against the stable firmware API (logged in the run summary), and the host tests run once under Mull, failing on any surviving mutant; one `all-green` job to require |
