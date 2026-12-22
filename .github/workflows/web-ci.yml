@@ -10,9 +10,17 @@ on:
         type: string
         default: test:coverage
       mutation:
-        description: Mutation test the logic files the pull request changes (needs scripts/mutation-targets.sh)
+        description: Mutation test the logic files the pull request changes
         type: boolean
         default: true
+      mutation-include:
+        description: Regular expressions, one per line, for the files worth mutating; empty runs the repository's own scripts/mutation-targets.sh
+        type: string
+        default: ""
+      mutation-exclude:
+        description: Regular expressions, one per line, for the files among them to leave out
+        type: string
+        default: ""
       mutation-timeout:
         type: number
         default: 90
@@ -56,11 +64,25 @@ jobs:
           SCRIPT: ${{ inputs.test-script }}
         run: npm run "$SCRIPT"
       - name: Mutation targets
-        if: inputs.mutation
-        id: targets
+        if: inputs.mutation && inputs.mutation-include != ''
+        id: shared-targets
+        uses: Endika/.github/.github/actions/web-mutation-targets@v1
+        with:
+          base: origin/${{ github.base_ref }}
+          include: ${{ inputs.mutation-include }}
+          exclude: ${{ inputs.mutation-exclude }}
+      - name: Mutation targets from the repository's own script
+        if: inputs.mutation && inputs.mutation-include == ''
+        id: own-targets
         env:
           BASE: origin/${{ github.base_ref }}
         run: echo "files=$(scripts/mutation-targets.sh "$BASE")" >> "$GITHUB_OUTPUT"
+      - name: Files to mutate
+        if: inputs.mutation
+        id: targets
+        env:
+          FILES: ${{ steps.shared-targets.outputs.files || steps.own-targets.outputs.files }}
+        run: echo "files=$FILES" | tee -a "$GITHUB_OUTPUT"
       # Stryker's incremental report lets a re-run (a rebase onto main, a commit that fixes survivors)
       # test only the mutants whose code or tests changed. It cannot see other changes, so the cache is
       # per branch and starts over when the dependencies or the test and mutation config change; the

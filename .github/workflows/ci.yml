@@ -14,3 +14,5 @@ jobs:
       - uses: docker://rhysd/actionlint:1.7.12
         with:
           args: -color
+      - name: Test the mutation target rules
+        run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,31 @@
+name: Web mutation targets
+description: The TypeScript files a pull request must leave without surviving mutants
+
+inputs:
+  base:
+    description: The ref the pull request is compared against
+    required: true
+  include:
+    description: Regular expressions, one per line, for the files worth mutating
+    required: true
+  exclude:
+    description: Regular expressions, one per line, for the files among them to leave out
+    default: ""
+
+outputs:
+  files:
+    description: Comma-separated paths, empty when the pull request touches none
+    value: ${{ steps.targets.outputs.files }}
+
+runs:
+  using: composite
+  steps:
+    - id: targets
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        INCLUDE: ${{ inputs.include }}
+        EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        files=$(python3 "$GITHUB_ACTION_PATH/targets.py" "$BASE")
+        echo "files=$files" >> "$GITHUB_OUTPUT"
