@@ -100,6 +100,20 @@ class WebMutationTargets(unittest.TestCase):
             "src/domain/cart.ts,src/ui/view.ts",
         )
 
+    def test_javascript_sources_and_tests_count_too(self) -> None:
+        self.write("src/lib/slot.js", "export const slot = 1;\n")
+        self.commit("base with javascript")
+        self.git("branch", "-f", "main")
+        self.write("tests/lib/slot.test.js", "import '../../src/domain/price';\n")
+        self.assertEqual(self.targets(), "src/lib/slot.js")
+
+    def test_a_test_under_scripts_belongs_to_the_script(self) -> None:
+        self.write("scripts/seed.mjs", "export const seed = 1;\n")
+        self.commit("base with a script")
+        self.git("branch", "-f", "main")
+        self.write("tests/scripts/seed.test.ts", "import '../../src/domain/price';\n")
+        self.assertEqual(self.targets("^src/\n^scripts/\n"), "scripts/seed.mjs")
+
 
 if __name__ == "__main__":
     unittest.main()
