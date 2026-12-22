@@ -1,4 +1,4 @@
-"""The TypeScript files a pull request must leave without surviving mutants, comma-separated.
+"""The source files a pull request must leave without surviving mutants, comma-separated.
 
 Usage: targets.py <base ref>, with one regular expression per line in $INCLUDE and $EXCLUDE.
 Every changed source file counts. A changed or deleted test counts through the source it is
@@ -13,8 +13,10 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-TEST = re.compile(r"^tests/(.*)\.test\.tsx?$")
+TEST = re.compile(r"^tests/(.*)\.test\.[jt]sx?$")
+CODE = re.compile(r"(?<!\.d)(?<!\.test)\.(?:[jt]sx?|mjs)$")
 IMPORT = re.compile(r"""(?:\bfrom|\bimport)\s*\(?\s*['"]([^'"]+)['"]""")
+EXTENSIONS = (".ts", ".tsx", ".js", ".mjs")
 SUFFIXES = ("", ".ts", ".tsx", "/index.ts")
 
 Rule = Callable[[str], bool]
@@ -30,8 +32,7 @@ def rule(include: str, exclude: str) -> Rule:
         for lines in (include, exclude)
     )
     return lambda path: (
-        path.endswith((".ts", ".tsx"))
-        and not path.endswith((".d.ts", ".test.ts", ".test.tsx"))
+        CODE.search(path) is not None
         and any(p.search(path) for p in wanted)
         and not any(p.search(path) for p in unwanted)
     )
@@ -51,12 +52,20 @@ def imported(test: str, text: str) -> set[str]:
 
 
 def named_after(test: str, imports: set[str]) -> set[str]:
-    """Event.restore.test.ts belongs to Event.ts when there is no Event.restore.ts."""
+    """tests/a/Event.restore.test.ts belongs to src/a/Event.ts when there is no Event.restore.ts.
+
+    A test under tests/scripts belongs to a file under scripts.
+    """
     stem = TEST.sub(r"\1", test)
     while True:
-        mirror = {f for s in (".ts", ".tsx") if Path(f := f"src/{stem}{s}").is_file()}
+        mirror = {
+            f
+            for root in ("src/", "")
+            for s in EXTENSIONS
+            if Path(f := f"{root}{stem}{s}").is_file()
+        }
         name = posixpath.basename(stem)
-        own = mirror or {f for f in imports if re.sub(r"\.tsx?$", "", posixpath.basename(f)) == name}
+        own = mirror or {f for f in imports if CODE.sub("", posixpath.basename(f)) == name}
         if own or "." not in name:
             return own
         stem = stem.rpartition(".")[0]

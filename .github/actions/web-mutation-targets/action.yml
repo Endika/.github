@@ -1,5 +1,5 @@
 name: Web mutation targets
-description: The TypeScript files a pull request must leave without surviving mutants
+description: The source files a pull request must leave without surviving mutants
 
 inputs:
   base:
