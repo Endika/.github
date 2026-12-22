@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/Endika/.github/compare/v1.7.0...v1.8.0) (2026-12-22)
+
+
+### Features
+
+* **web-ci:** apply the mutation rule to JavaScript and scripts too ([af624cd](https://github.com/Endika/.github/commit/af624cd8fa874960e00e6436b48df2b5c0d95379))
+
 ## [1.7.0](https://github.com/Endika/.github/compare/v1.6.0...v1.7.0) (2026-12-22)
 
 
