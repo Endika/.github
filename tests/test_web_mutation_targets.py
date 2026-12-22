@@ -114,6 +114,11 @@ class WebMutationTargets(unittest.TestCase):
         self.write("tests/scripts/seed.test.ts", "import '../../src/domain/price';\n")
         self.assertEqual(self.targets("^src/\n^scripts/\n"), "scripts/seed.mjs")
 
+    def test_an_empty_include_fails_instead_of_mutating_nothing(self) -> None:
+        self.append("src/domain/price.ts")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.targets(include="\n")
+
 
 if __name__ == "__main__":
     unittest.main()

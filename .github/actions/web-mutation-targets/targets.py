@@ -90,4 +90,6 @@ def targets(base: str, counts: Rule) -> list[str]:
 
 
 if __name__ == "__main__":
+    if not os.environ["INCLUDE"].strip():
+        sys.exit("mutation-include is empty: nothing would ever be mutated")
     print(",".join(targets(sys.argv[1], rule(os.environ["INCLUDE"], os.environ["EXCLUDE"]))))
