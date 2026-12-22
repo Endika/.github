@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.1](https://github.com/Endika/.github/compare/v1.8.0...v1.8.1) (2026-12-22)
+
+
+### Workflows
+
+* **web-ci:** drop the repositories' own mutation target script ([804dbea](https://github.com/Endika/.github/commit/804dbeab64a20ee34be4d7b379554a815068e1dc))
+
 ## [1.8.0](https://github.com/Endika/.github/compare/v1.7.0...v1.8.0) (2026-12-22)
 
 
