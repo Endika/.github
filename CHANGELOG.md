@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/Endika/.github/compare/v1.6.0...v1.7.0) (2026-12-22)
+
+
+### Features
+
+* **web-ci:** choose the files to mutate with one shared rule ([b92ffba](https://github.com/Endika/.github/commit/b92ffba0071e6c42c0bbad71b3f5e48e21538f9d))
+
 ## [1.6.0](https://github.com/Endika/.github/compare/v1.5.0...v1.6.0) (2026-12-11)
 
 
